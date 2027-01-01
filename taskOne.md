@@ -4,11 +4,15 @@
 
 After launching the challenge and opening the website, the first thing I did was start using it and testing the available options to understand what it does and how it works. I discovered that it’s an interface simulating a CLI, featuring a game where you make various selections.
 
-Once I understood the concept, I began to wonder: where does it get the answers or the feedback when I select an incorrect option? How does it determine that I’ve made a mistake? I hypothesized that the logic governing this might reside in the JavaScript code. So, I opened the `Network tab` and examined the `JavaScript` files, where I discovered three JS files.
+Once I understood the concept, I began to wonder : 
+<br>
+where does it get the answers or the feedback when I select an incorrect option? How does it determine that I’ve made a mistake?
+<br>
+I hypothesized that the logic governing this might reside in the JavaScript code. 
+<br>
+So, I opened the `Network tab` and examined the `JavaScript` files, where I discovered three JS files.
 
-- `main.js`
-- `command.js`
-- `game.js`
+![JS Files](Assets/flagCommand/JavaScript.png)
 
 
 If you take a look at the `main.js` file, you’ll see that as soon as the website loads, it executes a function called `startCommander`, which performs two tasks.
@@ -28,18 +32,24 @@ In short, this function performs a GET request to `/api/options`. Once the reque
 <br>
 So, our variable now contains the data of the object we retrieved.
 
+---
+
 And when we return to the next function, called `CheckMessage`...
 
 ![check massege fun](Assets/flagCommand/checkMassege.png)
 
-You will find a condition; looking at the `if` statement, you’ll see that in order to send a request to our `/api/monitor` endpoint, you must satisfy at least one of the following two conditions:
+You will find a condition
+<br>
+looking at the `if statement`, you’ll see that in order to send a request to our `/api/monitor` endpoint, you must satisfy at least one of the following two conditions :
 - The command must be one of the commands included in the `availableOptions` variable, which are displayed in the program based on a specific `currentStep`.
 - Or the command you entered is included in the `secret` list within the `availableOptions` object.
   
-Once this condition is met, it sends a request, receives the corresponding response, examines the data contained within it, and then applies a condition based on that data.
+Once this condition is met, it sends a `request`, receives the corresponding `response`, examines the data contained within it, and then applies a condition based on that data.
 
 - If the data we receive contains `game over`, it means the game is lost; in this case, a function called `playerLost`—imported from the `game.js` file—should be executed.
 - If the returned data doesn't contain that, it checks whether it contains `HTB`. If it does, then you’ve won the game, and it reveals the flag.
+
+---
  
 In this game, to win and retrieve the flag, you must select the correct command at each new step or stage. You need to continue doing this until you reach the very end of the maze—or forest—at which point you will receive a message containing the string `HTB`, securing your win and revealing the flag.
 
@@ -61,9 +71,18 @@ This way, when it returns to the beginning of the function—at the first condit
 
 We’ve got the right choices now; I went ahead and selected them, and they all turned out to be correct.
 <br>
-But when I finally reached Step 4, I found that there were still some options that weren't mentioned in the condition.
+But when I finally reached `Step 4`, I found that there were still some options that weren't mentioned in the condition.
 <br>
-I thought that perhaps for the final stage, there wouldn't be a need to update `currentStep`. So, I tried choosing different options each time, but they all ended up returning the same result: a message that concludes with the words "GAME OVER," which causes us to lose. Doesn't this mean we’ll just keep losing?
+I thought that perhaps for the final stage, there wouldn't be a need to update `currentStep`.
+<br>
+So, I tried choosing different options each time, but they all ended up returning the `same result`
+a message that concludes with the words `GAME OVER` which causes us to lose.
+
+Doesn't this mean we’ll just keep losing?
+
+![losing](Assets/flagCommand/noob.jpeg)
+
+---
 
 Do you remember the second condition within the `if Condition`—the one said that...
 
@@ -74,7 +93,7 @@ I said that this is the Command that returns the word `HTB` and returns the flag
 
 So, I went back to look at the `/api/options` request—the one sent right at the start, as soon as the application launches—from which we retrieve the object that gets stored in the `availableOptions` variable.
 <br>
-I opened Burp Suite and found its request and response in the `HTTP history`.
+I opened `Burp Suite` and found its request and response in the `HTTP history`.
 <br>
 
 ![request /api/options](Assets/flagCommand/request_options.jpg)
@@ -83,12 +102,14 @@ As I expected, the response contained the standard commands—which rely on the 
 
 I took the secret command, entered it into the website.
 
-Since the format of flag is “HTB{flag}”
+Since the format of flag is `HTB{flag}`
 
 ![flag](Assets/flagCommand/flag.png)
 
-The final result is : “HTB{D3v3l0p3r_t00l5_4r3_b35t__t0015_wh4t_d0_y0u_Th1nk??}”
+The final result is : `HTB{D3v3l0p3r_t00l5_4r3_b35t__t0015_wh4t_d0_y0u_Th1nk??}`
 
-![]()
+---
+
+![done](Assets/flagCommand/done.jpg)
 
 Thanks for your time ;)
