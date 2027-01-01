@@ -1,5 +1,9 @@
 <p align="center">
-بسم الله الرحمن الرحيم والصلاة والسلام علي اشرف الخلق والمرسلين
+  <strong>
+    بسم الله الرحمن الرحيم
+    <br>
+    والصلاة والسلام على أشرف الخلق والمرسلين
+  </strong>
 </p>
 
 After launching the challenge and opening the website, the first thing I did was start using it and testing the available options to understand what it does and how it works. I discovered that it’s an interface simulating a CLI, featuring a game where you make various selections.
