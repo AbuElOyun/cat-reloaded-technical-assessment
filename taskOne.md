@@ -1,68 +1,94 @@
+<p align="center">
 بسم الله الرحمن الرحيم والصلاة والسلام علي اشرف الخلق والمرسلين
+</p>
 
-بعد ما شغلت التحدي وفتحت الموقع اول حاجة عملتها إني بدات استخدمه واجرب الاختيارات الموجودة فيه علشان افهم هو بيعمل إيه وشغال إزاي لقيته انو عبارة عن واجهة بتحاكي CLI وعليها لعبة بتختار منها اختيارات
+After launching the challenge and opening the website, the first thing I did was start using it and testing the available options to understand what it does and how it works. I discovered that it’s an interface simulating a CLI, featuring a game where you make various selections.
 
-بعد ما فهمت فكرتو بدات اسال طب هو بيجيب الاجابات او الكلام لما بختار اختيار غلط منين او بيعرف انا غلط بناء علي اي؟ فبدات افكر إن الـ Logic المسؤول عن الموضوع ده ممكن يكون موجود في الـ JavaScript وعلشان كده فتحت الـ `Network Tab `وبدات ابص على ملفات الـ `JavaScript` لقيت ان فيه 3 ملفات JS 
+Once I understood the concept, I began to wonder: where does it get the answers or the feedback when I select an incorrect option? How does it determine that I’ve made a mistake? I hypothesized that the logic governing this might reside in the JavaScript code. So, I opened the `Network tab` and examined the `JavaScript` files, where I discovered three JS files.
 
 - `main.js`
-  
 - `command.js`
-  
 - `game.js`
 
 
-هتيجي تبص علي ملف الـ `main.js` هتلاقي انو اول ما الموقع بيشتغل بينفذ function اسمها `startCommander` ودي عبارة عن انها بتعمل حاجتين 
+If you take a look at the `main.js` file, you’ll see that as soon as the website loads, it executes a function called `startCommander`, which performs two tasks.
 
-انها تبدأ تظهر الكلام اللي متخزن في `INFO` في ملف `command.js` علي الواجهة 
+![start commander](Assets/flagCommand/startCommander.png)
 
-و بتنفذ function تانية معاها async اسمها `fetchOptions` 
-والفانكشن دي لما تشوفها تلاقيها بإختصار بتعمل GET Request لـ `/api/options` ولما الـ Request يبق resolved ساعتها بياخد ال Request ده يجيب منو ال Json Data اللي موجودة في ال body بتاع ال Response وبيمررها ل then تانية علشان ياخد الداتا دي يطلع منها ال object اللي اسمو `allPossibleCommands` يخزنها في متغير اسمو `availableOptions` 
+It begins displaying the text stored in `INFO`—within the `command.js` file—on the interface.
 
-فبق عندنا المتغير بتاعنا ده متخزن فيه الداتا بتاعت الاوبجكت اللي جبناه
+![info text](Assets/flagCommand/info.png)
 
-ولما نرجع لل function اللي بعدها اللي اسمها `CheckMessage` 
-هتلاقي condition ولما تبص علي الـ if condition هتلاقي انو بيقول علشان تقدر تبعت Request لـ `/api/monitor` بتاعنا ده لازم تكون بتحقق علي الاقل  شرط من الشرطين دول واللي هما
 
-- ان الـ command يكون من ضمن الـ command الموجودة في متغير `avaliableOptions` اللي بتظهر في البرنامج علي اساس مراحل و `currenStep` معين
+And it executes another async function alongside it, called `fetchOptions`.
 
-- او ان الـ command بتاعك يكون في قائمة الـ `secret` اللي موجودة في المتغير بتاعنا اللي اسمو `avaliableOptions` 
+![fetchOptions function](Assets/flagCommand/fetchOptions.png)
 
-وتيجي بعد ما الكونديشن ده يتحقق شرط من الاتنين بيبعت Request وبعدين بياخد الريسبونس اللي بيرجع منها ويشوف الداتا اللي فيها ويعمل كونديشن علي الداتا دي 
+In short, this function performs a GET request to `/api/options`. Once the request is resolved, it extracts the JSON data from the response body and passes it to another `.then()` block, where it retrieves the `allPossibleCommands` object and stores it in a variable named `availableOptions`.
+<br>
+So, our variable now contains the data of the object we retrieved.
 
-- لو الداتا بتاعتنا اللي راجعة دي بتحتوي فيها علي `game over` هيبق خسرت الجيم وينفذ function اسمها `playerLost` واللي بيجيبها من ملف `game.js` 
+And when we return to the next function, called `CheckMessage`...
 
-- طب لو الداتا اللي رجعت مش بتحتوي علي الكلام ده بيشوف هل هيا طيب بتحتوي علي `HTB` لو اه يبق انت كسبت الجيم ويطلع الـ Flag 
+![check massege fun](Assets/flagCommand/checkMassege.png)
 
-ف انت المفروض في اللعبة دي علشان تكسب وتطلع الفلاج تفضل تختار الكوماند الصح في كل Step او مرحلة جديدة لحد ما توصل لأخر المتاهة والغابة خالص علشان يجيب ليك الرسالة اللي بتحتوي علي كلمة `HTB` وتكسب والفلاج يطلع ليك 
+You will find a condition; looking at the `if` statement, you’ll see that in order to send a request to our `/api/monitor` endpoint, you must satisfy at least one of the following two conditions:
+- The command must be one of the commands included in the `availableOptions` variable, which are displayed in the program based on a specific `currentStep`.
+- Or the command you entered is included in the `secret` list within the `availableOptions` object.
+  
+Once this condition is met, it sends a request, receives the corresponding response, examines the data contained within it, and then applies a condition based on that data.
 
-تمام حلو لحد هنا 
-طب اي هيا الاختيارات بق الصح اللي هفضل اختاراها علشان اوصل لاخر اللعبة واكسب واطلع الفلاج!!!
+- If the data we receive contains `game over`, it means the game is lost; in this case, a function called `playerLost`—imported from the `game.js` file—should be executed.
+- If the returned data doesn't contain that, it checks whether it contains `HTB`. If it does, then you’ve won the game, and it reveals the flag.
+ 
+In this game, to win and retrieve the flag, you must select the correct command at each new step or stage. You need to continue doing this until you reach the very end of the maze—or forest—at which point you will receive a message containing the string `HTB`, securing your win and revealing the flag.
 
-تمام نبص علي ال condition اللي بعدها علي طول في نفس الفانكشن هتلاقي انو عامل كذا شرط 
-لو مش كذا طب هل هو كذا؟
+Alright, that’s good so far.
+<br>
+So, what are the correct choices I should keep picking to reach the end of the game, win, and get the flag?!
+<br>
+Alright, let’s take a look at the next condition—right there in the same function, you’ll see that there are several conditions defined.
 
-ومن هنا نفهم ان هو بيقارن في الـ Condition دي الـ Command اللي انت مختارها مع الـ Command الصح علشان لو صح يعمل `redeclaration` للمتغير بتاع `currentStep` ويجدد قيمة ال `Step` اللي انت بقيت فيها ف من هنا نفهم ان ده الاختيار الصح 
+![correct Command](Assets/flagCommand/correctCommands.png)
 
-طب هو لي بيجدد قيمة الـ `currentStep`؟ 
-علشان لما ييجي يرجع لأول الـ Function تاني في اول Condition يعرف الـ Step اللي انت فيها علشان يشوف ال Command ده موجود في الـ Step دي ولا لا وهكذا 
+If it’s not like that, then is it like this?
 
-خلاص جبنا الاختيارات الصح وبالفعل روحت اختارت الاختيارات دي وطلعت كلها صح 
-بس وصلت في الاخر للـ Step 4 لقيت ان في لسه اختيارات وهو مش كاتبها في ال Condition 
-قولت يمكن علشان اخر مرحلة مش هيحتاج يجدد الـ `currentStep` ف قعدت كل مرة اختار اختيار مختلف ولكن كلهم في النهاية بيرجعو نفس الحاجة بيرجعو كلام واخرو بيحتوي علي كلمة `GAME OVER` اللي بتخلينا نخسر طب ما كده احنا هنفضل نخسر 
+From this, we can understand that the condition compares the option you have selected with the correct option. If it is correct, it updates the value of the "current step" variable  you are currently in—which confirms that this is indeed the correct choice.
 
-فاكر الشرط التاني اللي في الـ Condition اللي هو
+So, why does it update the value of `currentStep`?
+<br>
+This way, when it returns to the beginning of the function—at the first condition—it knows which step you are currently in, allowing it to check whether a given command exists within that specific step, and so on.
 
-- ان الـ command بتاعك يكون في قائمة الـ `secret` اللي موجودة في المتغير بتاعنا اللي اسمو `avaliableOptions`
+We’ve got the right choices now; I went ahead and selected them, and they all turned out to be correct.
+<br>
+But when I finally reached Step 4, I found that there were still some options that weren't mentioned in the condition.
+<br>
+I thought that perhaps for the final stage, there wouldn't be a need to update `currentStep`. So, I tried choosing different options each time, but they all ended up returning the same result: a message that concludes with the words "GAME OVER," which causes us to lose. Doesn't this mean we’ll just keep losing?
 
- قولت يبق هو ده الـ Command اللي بيرجع فيه كلمة `HTB` ويرجع الفلاج ونكسب لان كل الـ Command التانية اللي تبع `currentStep` كلها في الاخر نهايتها الخسارة 
+Do you remember the second condition within the `if Condition`—the one said that...
 
-ف رجعت بق اشوف الـ Request بتاع `/api/optinos` اللي كان بيتبعت في الاول خالص اول ما البرنامج يشتغل اللي بنجيب منو الاوبجكت اللي بيتخزن في المتغير `availableOptions` 
-فتحت Burp Suite ولقيت الـ Request والـ Response بتاعو موجود في الـ `HTTP history `
-وزي ما توقعت الـ Response كان موجود فيه الـ Commands العادية اللي بتعتمد على الـ Step وكمان الـ Secret Command
-أخدت الـ Command بتاع الـ Secret وحطيته في الموقع وبالفعل رجعلي الـ Flag
-وبكده نكون كسبنا وحلينا الـ Challenge
+- Your command should be included in the `secret` list found within our variable named `avaliableOptions`.
+<br>
 
----
----
----
+I said that this is the Command that returns the word `HTB` and returns the flag and we win because all the other Commands that follow `currentStep` all end in loss.
 
+So, I went back to look at the `/api/options` request—the one sent right at the start, as soon as the application launches—from which we retrieve the object that gets stored in the `availableOptions` variable.
+<br>
+I opened Burp Suite and found its request and response in the `HTTP history`.
+<br>
+
+![request /api/options](Assets/flagCommand/request_options.jpg)
+
+As I expected, the response contained the standard commands—which rely on the `currentStep`—as well as the `secret command`.
+
+I took the secret command, entered it into the website.
+
+Since the format of flag is “HTB{flag}”
+
+![flag](Assets/flagCommand/flag.png)
+
+The final result is : “HTB{D3v3l0p3r_t00l5_4r3_b35t__t0015_wh4t_d0_y0u_Th1nk??}”
+
+![]()
+
+Thanks for your time ;)
